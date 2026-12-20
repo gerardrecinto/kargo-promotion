@@ -133,7 +133,7 @@ const game = $("#game"), logEl = $("#log"), crate = $("#crate"), lane = $("#lane
 const S = { n: 0, busy: false, brk: false, shipped: 0, blocked: 0, streak: 0, lastGood: null, blocking: null, clock: 0, flow: 0, mergeResolve: null, prNo: 41 };
 const STAGES = ["dev", "staging", "prod"];
 const el = (id) => document.getElementById(id);
-const meters = (st) => (el("m-" + st).innerHTML = `<div class="meter" data-k="load">smoke-load <span>0/60</span><div class="bar"><i></i></div></div><div class="meter" data-k="ratio">success-ratio <span>-</span><div class="bar"><i></i></div></div>`);
+const meters = (st) => (el("m-" + st).innerHTML = `<div class="meter" data-k="load">smoke-load <span>0/140</span><div class="bar"><i></i></div></div><div class="meter" data-k="ratio">success-ratio <span>-</span><div class="bar"><i></i></div></div>`);
 STAGES.forEach(meters);
 
 function log(msg, cls = "") {
@@ -185,12 +185,12 @@ async function verify(stage, fr, id) {
   const m = el("m-" + stage); const load = $('[data-k="load"]', m), ratio = $('[data-k="ratio"]', m);
   const err = fr.broken ? 0.5 : 0; let ok = 0, bad = 0;
   setChip(stage, "verifying", "run");
-  for (let i = 1; i <= 60; i++) {
+  for (let i = 1; i <= 140; i++) {
     if (Math.random() < err) bad++; else ok++;
-    load.firstElementChild.textContent = `${i}/60 (${bad} bad)`; load.querySelector("i").style.width = (i / 60) * 100 + "%";
-    if (i % 12 === 0) { sfx.tick(); await sleep(70); alive(id); } else await sleepRaw(8);
+    load.firstElementChild.textContent = `${i}/140 (${bad} bad)`; load.querySelector("i").style.width = (i / 140) * 100 + "%";
+    if (i % 28 === 0) { sfx.tick(); await sleep(70); alive(id); } else await sleepRaw(8);
   }
-  const loadOk = bad <= 3; load.classList.add(loadOk ? "ok" : "bad");
+  const loadOk = bad <= 7; load.classList.add(loadOk ? "ok" : "bad");
   log(`AnalysisRun ${stage}.smoke-load: ok=${ok} bad=${bad} ${loadOk ? "Successful" : "Failed"}`, loadOk ? "ok" : "bad");
   let pass = loadOk;
   for (let s = 1; s <= 3; s++) {

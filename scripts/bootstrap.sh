@@ -52,7 +52,7 @@ kubectl --context "$CTX" -n monitoring label configmap promo-api-dashboard grafa
 
 cat <<MSG
 
-Up. The token above sits in a Secret on this local cluster only. Use a repo-scoped token anywhere else.
+Up. The GitHub token you passed sits in a Secret on this local cluster only. Use a repo-scoped token anywhere else.
   Kargo    http://localhost:31081   password: admin
   Argo CD  http://localhost:31080   admin / admin
   Grafana  http://localhost:31091   admin / admin

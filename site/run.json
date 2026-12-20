@@ -1,0 +1,33 @@
+{
+ "lede": "Recorded on Dec 20, 2026 from the kind cluster this repo bootstraps: Kargo v1.12.10, Argo CD, Prometheus. Nothing on this page is mocked.",
+ "cards": [
+  {
+   "title": "kubectl get stage -n promo-api (end of the run)",
+   "body": "STAGE     HEALTH    VERIFIED\ndev       Healthy   Freight has been verified\nprod      Healthy   Freight has been verified\nstaging   Healthy   Freight has been verified\n\nlocalhost:32080  {\"pod\":\"promo-api-67c4d464c6-s49fl\",\"service\":\"promo-api\",\"version\":\"v0.2.0\"}\nlocalhost:32081  {\"pod\":\"promo-api-67c4d464c6-9txqn\",\"service\":\"promo-api\",\"version\":\"v0.2.0\"}\nlocalhost:32082  {\"pod\":\"promo-api-67c4d464c6-ffvgk\",\"service\":\"promo-api\",\"version\":\"v0.2.0\"}",
+   "caption": "All three stages verified, one image (v0.2.0) running in each namespace."
+  },
+  {
+   "title": "Kargo UI: dev stopped by verification",
+   "src": "assets/kargo-dev-failed.jpg",
+   "alt": "Kargo dashboard showing the dev stage red with Failed and staging green",
+   "caption": "A change that sets a 50% error rate in dev. dev goes red, staging keeps the last good Freight. Screenshot of the local kind cluster.",
+   "wide": true
+  },
+  {
+   "title": "AnalysisRuns, in order (UTC)",
+   "body": "NAME                                         PHASE        STARTED\ndev.e10b0f6       Successful   2026-12-20T09:49:12Z\nstaging.e10b0f6   Successful   2026-12-20T09:50:27Z\ndev.c0ebad8       Successful   2026-12-20T09:59:13Z\nstaging.c0ebad8   Successful   2026-12-20T10:00:25Z\ndev.1074ae2       Failed       2026-12-20T10:04:17Z\ndev.6d2ec7b       Successful   2026-12-20T10:09:20Z\nstaging.6d2ec7b   Successful   2026-12-20T10:10:36Z\nprod.6d2ec7b      Failed       2026-12-20T10:16:39Z\nprod.6d2ec7b      Failed       2026-12-20T10:21:39Z\nprod.6d2ec7b      Successful   2026-12-20T10:24:51Z\n\ndev.1074ae2: Failed\n  Metric \"smoke-load\" assessed Failed due to failed (1) > failureLimit (0)\n\nThe three prod.6d2ec7b rows are real: two failed on my own mistakes\n(see \"What broke\" below), the third passed after the fix.",
+   "caption": "Four dev runs, three staging runs. The failed dev run never reached staging."
+  },
+  {
+   "title": "Prod PR gate",
+   "body": "PR #7 Promote v0.2.0 to prod\n  base  stage/prod\n  head  kargo/promotion/prod.01ma9f61nmabry13jx2djswcae.9fdc2e0\n  opened 2026-12-20T10:15:34Z   (opened by Kargo, git-open-pr)\n  merged 2026-12-20T10:16:35Z   (merged by me, git-wait-for-pr resumed)\n\nPromotion prod.01ma9f61...: Succeeded\nAnalysisRun prod.6d2ec7b: Successful",
+   "caption": "Prod does nothing until a person merges the PR. Argo CD then syncs the merge commit."
+  },
+  {
+   "title": "What broke while I built it",
+   "body": "1. Image was amd64 only, kind node is arm64: ImagePullBackOff.\n   Fix: build linux/amd64 and linux/arm64.\n2. CreateContainerConfigError: runAsNonRoot with a named user.\n   Fix: runAsUser 65532 in the chart.\n3. Promotion hung on argocd-update: my task never pushed.\n   Fix: add git-push, and a manifest check that catches it.\n4. outputs.promo.commit.commit was nil.\n   Task step outputs are outputs['promo::commit'] from a Stage.\n5. First failure demo passed: the chart ignored errorRate.\n   Fix: wire ERROR_RATE env, and re-run the demo.\n6. Prod argocd-update timed out: desiredRevision was a branch name.\n   Fix: use the merge commit from git-wait-for-pr.\n7. disableFooter is in the main docs, not in v1.12.10.\n   Fix: removed it.\n8. Good build failed prod verification: rate()[1m] is NaN once traffic stops.\n   Fix: sample while smoke-load is still sending.",
+   "caption": "Every item above happened on this cluster. The fix for each is in the repo history.",
+   "wide": true
+  }
+ ]
+}
