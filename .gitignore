@@ -1,0 +1,5 @@
+.terraform/
+*.tfstate*
+.env
+*.out
+__pycache__/

@@ -1,0 +1,48 @@
+# Verification: send real traffic at the stage, then check the success ratio Prometheus saw.
+# A failed run marks the Freight as not verified, so it cannot go downstream.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: success-rate
+  namespace: promo-api
+spec:
+  args:
+  - name: stage
+  metrics:
+  - name: smoke-load
+    failureLimit: 0
+    provider:
+      job:
+        spec:
+          backoffLimit: 0
+          template:
+            spec:
+              restartPolicy: Never
+              containers:
+              - name: load
+                image: curlimages/curl:8.11.1
+                command: [sh, -c]
+                args:
+                - |
+                  url=http://promo-api.promo-{{args.stage}}.svc.cluster.local/
+                  ok=0; bad=0
+                  for i in $(seq 1 60); do
+                    code=$(curl -s -o /dev/null -w '%{http_code}' "$url") || code=000
+                    if [ "$code" = 200 ]; then ok=$((ok+1)); else bad=$((bad+1)); fi
+                    sleep 0.5
+                  done
+                  echo "ok=$ok bad=$bad"
+                  [ "$bad" -le 3 ]
+  - name: success-ratio
+    interval: 15s
+    initialDelay: 40s
+    count: 3
+    failureLimit: 0
+    successCondition: len(result) > 0 && result[0] >= 0.95
+    provider:
+      prometheus:
+        address: http://prometheus-server.monitoring.svc.cluster.local
+        query: |
+          sum(rate(promo_api_requests_total{namespace="promo-{{args.stage}}",code=~"2.."}[1m]))
+          /
+          sum(rate(promo_api_requests_total{namespace="promo-{{args.stage}}"}[1m]))

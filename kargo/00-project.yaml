@@ -1,0 +1,19 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: promo-api
+---
+# dev and staging promote new Freight on their own. prod waits for a person.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: ProjectConfig
+metadata:
+  name: promo-api
+  namespace: promo-api
+spec:
+  promotionPolicies:
+  - stageSelector: {name: dev}
+    autoPromotionEnabled: true
+  - stageSelector: {name: staging}
+    autoPromotionEnabled: true
+  - stageSelector: {name: prod}
+    autoPromotionEnabled: false

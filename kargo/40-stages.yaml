@@ -1,0 +1,120 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: dev
+  namespace: promo-api
+spec:
+  requestedFreight:
+  - origin: {kind: Warehouse, name: promo-api}
+    sources: {direct: true}
+  promotionTemplate:
+    spec:
+      steps:
+      - task: {name: render-and-push}
+        as: promo
+      - uses: argocd-update
+        config:
+          apps:
+          - name: promo-api-${{ ctx.stage }}
+            sources:
+            - repoURL: https://github.com/gerardrecinto/kargo-promotion
+              desiredRevision: ${{ outputs.promo.commit.commit }}
+  verification:
+    analysisTemplates: [{name: success-rate}]
+    args: [{name: stage, value: "${{ ctx.stage }}"}]
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: staging
+  namespace: promo-api
+spec:
+  requestedFreight:
+  - origin: {kind: Warehouse, name: promo-api}
+    sources: {stages: [dev]}
+  promotionTemplate:
+    spec:
+      steps:
+      - task: {name: render-and-push}
+        as: promo
+      - uses: argocd-update
+        config:
+          apps:
+          - name: promo-api-${{ ctx.stage }}
+            sources:
+            - repoURL: https://github.com/gerardrecinto/kargo-promotion
+              desiredRevision: ${{ outputs.promo.commit.commit }}
+  verification:
+    analysisTemplates: [{name: success-rate}]
+    args: [{name: stage, value: "${{ ctx.stage }}"}]
+---
+# prod: push to a generated branch, open a PR into stage/prod, wait for a human to merge it.
+# The PR is the change request: reviewer, timestamp and diff live in Git.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod
+  namespace: promo-api
+spec:
+  requestedFreight:
+  - origin: {kind: Warehouse, name: promo-api}
+    sources: {stages: [staging]}
+  promotionTemplate:
+    spec:
+      vars:
+      - name: gitopsRepo
+        value: https://github.com/gerardrecinto/kargo-promotion
+      - name: imageRepo
+        value: ghcr.io/gerardrecinto/promo-api
+      steps:
+      - uses: git-clone
+        config:
+          repoURL: ${{ vars.gitopsRepo }}
+          checkout:
+          - commit: ${{ commitFrom(vars.gitopsRepo).ID }}
+            path: ./src
+          - branch: stage/prod
+            path: ./out
+      - uses: git-clear
+        config:
+          path: ./out
+      - uses: helm-template
+        config:
+          path: ./src/deploy/chart/promo-api
+          releaseName: promo-api
+          valuesFiles:
+          - ./src/deploy/values/prod.yaml
+          setValues:
+          - key: image.tag
+            value: ${{ imageFrom(vars.imageRepo).Tag }}
+          outPath: ./out/manifests.yaml
+      - uses: git-commit
+        config:
+          path: ./out
+          message: promote ${{ imageFrom(vars.imageRepo).Tag }} to prod
+      - uses: git-push
+        as: push
+        config:
+          path: ./out
+          generateTargetBranch: true
+      - uses: git-open-pr
+        as: open-pr
+        config:
+          repoURL: ${{ vars.gitopsRepo }}
+          sourceBranch: ${{ outputs.push.branch }}
+          targetBranch: stage/prod
+          title: "Promote ${{ imageFrom(vars.imageRepo).Tag }} to prod"
+      - uses: git-wait-for-pr
+        config:
+          repoURL: ${{ vars.gitopsRepo }}
+          prNumber: ${{ outputs['open-pr'].pr.id }}
+      - uses: argocd-update
+        config:
+          apps:
+          - name: promo-api-prod
+            sources:
+            - repoURL: ${{ vars.gitopsRepo }}
+              desiredRevision: stage/prod
+  verification:
+    analysisTemplates: [{name: success-rate}]
+    args: [{name: stage, value: "${{ ctx.stage }}"}]

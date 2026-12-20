@@ -1,0 +1,18 @@
+# Freight = one image tag + one commit of the config repo, promoted together.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: promo-api
+  namespace: promo-api
+spec:
+  interval: 1m
+  subscriptions:
+  - image:
+      repoURL: ghcr.io/gerardrecinto/promo-api
+      constraint: ">=0.1.0"
+      discoveryLimit: 5
+  - git:
+      repoURL: https://github.com/gerardrecinto/kargo-promotion
+      branch: main
+      includePaths:
+      - deploy/

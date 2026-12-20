@@ -1,0 +1,27 @@
+rule_files: [alerts.yaml]
+evaluation_interval: 1m
+tests:
+- interval: 1m
+  input_series:
+  - series: 'promo_api_requests_total{namespace="promo-dev",code="200",path="/"}'
+    values: "0+60x10"
+  - series: 'promo_api_requests_total{namespace="promo-dev",code="500",path="/"}'
+    values: "0+60x10"
+  alert_rule_test:
+  - eval_time: 10m
+    alertname: PromoApiHighErrorRatio
+    exp_alerts:
+    - exp_labels: {severity: page, namespace: promo-dev}
+      exp_annotations:
+        summary: "promo-dev: more than 5% of requests are failing"
+        runbook: "Check the last promotion in Kargo for this stage. Promote the previous verified Freight to roll back."
+- interval: 1m
+  input_series:
+  - series: 'promo_api_requests_total{namespace="promo-prod",code="200",path="/"}'
+    values: "0+60x10"
+  - series: 'promo_api_requests_total{namespace="promo-prod",code="500",path="/"}'
+    values: "0+0x10"
+  alert_rule_test:
+  - eval_time: 10m
+    alertname: PromoApiHighErrorRatio
+    exp_alerts: []

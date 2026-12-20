@@ -1,0 +1,31 @@
+# One Argo CD Application per stage. Each one watches the rendered branch Kargo writes.
+# The authorized-stage annotation is what lets Kargo trigger syncs on it.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: promo-api
+  namespace: argocd
+spec:
+  generators:
+  - list:
+      elements:
+      - stage: dev
+      - stage: staging
+      - stage: prod
+  template:
+    metadata:
+      name: promo-api-{{stage}}
+      annotations:
+        kargo.akuity.io/authorized-stage: promo-api:{{stage}}
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/gerardrecinto/kargo-promotion
+        targetRevision: stage/{{stage}}
+        path: .
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: promo-{{stage}}
+      syncPolicy:
+        syncOptions:
+        - CreateNamespace=true

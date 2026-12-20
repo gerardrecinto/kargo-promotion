@@ -1,0 +1,101 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  service:
+    uses: ./.github/workflows/go-service.yml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      security-events: write
+    with:
+      image: ghcr.io/gerardrecinto/promo-api
+      version: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'dev' }}
+      push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: azure/setup-helm@v4
+    - name: Install kubeconform
+      run: |
+        curl -fsSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+        sudo mv kubeconform /usr/local/bin/
+    - name: Lint and validate the chart for every stage
+      run: |
+        helm lint deploy/chart/promo-api
+        for s in dev staging prod; do
+          helm template promo-api deploy/chart/promo-api -f deploy/values/$s.yaml --set image.tag=v0.1.0 | kubeconform -strict -summary
+        done
+    - name: Kargo and Argo CD manifests parse and have the fields we rely on
+      run: python3 tools/check_kargo_manifests.py
+
+  terraform:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir: [terraform/addons, terraform/aws]
+    steps:
+    - uses: actions/checkout@v4
+    - uses: hashicorp/setup-terraform@v3
+    - run: terraform fmt -check -recursive
+      working-directory: ${{ matrix.dir }}
+    - run: terraform init -backend=false -input=false
+      working-directory: ${{ matrix.dir }}
+    - run: terraform validate
+      working-directory: ${{ matrix.dir }}
+
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - run: python3 -m unittest discover -s tools -v
+    - name: shellcheck
+      run: shellcheck scripts/*.sh
+    - name: actionlint
+      run: |
+        bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+        ./actionlint
+    - name: promtool
+      run: |
+        curl -fsSL https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.linux-amd64.tar.gz | tar xz
+        ./prometheus-3.17.0.linux-amd64/promtool check rules observability/alerts.yaml
+        ./prometheus-3.17.0.linux-amd64/promtool test rules observability/alerts_test.yaml
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - uses: gitleaks/gitleaks-action@v2
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dagger:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: dagger call check
+      uses: dagger/dagger-for-github@v7
+      with:
+        version: "0.21.12"
+        module: ci
+        call: check

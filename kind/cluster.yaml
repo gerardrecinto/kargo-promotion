@@ -1,0 +1,14 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: kargo-promotion
+nodes:
+- role: control-plane
+  extraPortMappings:
+  - {containerPort: 31080, hostPort: 31080, listenAddress: "127.0.0.1"} # Argo CD
+  - {containerPort: 31081, hostPort: 31081, listenAddress: "127.0.0.1"} # Kargo
+  - {containerPort: 31082, hostPort: 31082, listenAddress: "127.0.0.1"} # Kargo webhooks
+  - {containerPort: 31090, hostPort: 31090, listenAddress: "127.0.0.1"} # Prometheus
+  - {containerPort: 31091, hostPort: 31091, listenAddress: "127.0.0.1"} # Grafana
+  - {containerPort: 32080, hostPort: 32080, listenAddress: "127.0.0.1"} # dev app
+  - {containerPort: 32081, hostPort: 32081, listenAddress: "127.0.0.1"} # staging app
+  - {containerPort: 32082, hostPort: 32082, listenAddress: "127.0.0.1"} # prod app
