@@ -43,7 +43,7 @@ spec:
       - name: promo-api
         image: "ghcr.io/gerardrecinto/promo-api:v0.2.0"
         env:
-        - {name: ERROR_RATE, value: "0.5"}
+        - {name: ERROR_RATE, value: "0"}
         ports: [{name: http, containerPort: 8080}]
         readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 3}
         livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 10}
