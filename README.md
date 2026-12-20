@@ -29,7 +29,7 @@ Needs Docker, kind, kubectl, terraform and a GitHub token that can push to your 
 
 ```bash
 git clone https://github.com/gerardrecinto/kargo-promotion && cd kargo-promotion
-make up      # kind cluster, Argo CD, Kargo, Prometheus, Grafana, then the pipeline (about 6 minutes)
+make up      # kind cluster, Argo CD, Kargo, Prometheus, Grafana, then the pipeline (several minutes the first time, mostly image pulls)
 make status  # what each stage runs and whether it verified
 ```
 
