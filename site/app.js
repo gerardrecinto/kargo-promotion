@@ -62,7 +62,7 @@ const CARDS = [
 $("#cards").innerHTML = CARDS.map(([t, d, f]) => `<button class="fc" aria-pressed="false" aria-label="${t}: flip card"><div class="front"><h3>${t}</h3><small>tap to flip</small></div><div class="back"><p>${d}</p><small><a href="${REPO}/blob/main/${f}" onclick="event.stopPropagation()">${f}</a></small></div></button>`).join("");
 document.querySelectorAll(".fc").forEach((b) => b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
 
-/* ---------- JD skill tree: every node points at proof ---------- */
+/* ---------- Skill tree: every node points at proof ---------- */
 const H = (p, note) => ({ s: "here", p, note });
 const L = (repo, note) => ({ s: "linked", repo, note });
 const TREE = {

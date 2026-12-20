@@ -1,4 +1,4 @@
-**Live site: https://gerardrecinto.github.io/kargo-promotion/** (play the pipeline, see the recorded run, JD skill tree)
+**Live site: https://gerardrecinto.github.io/kargo-promotion/** (play the pipeline, see the recorded run, skill tree)
 
 # kargo-promotion
 
