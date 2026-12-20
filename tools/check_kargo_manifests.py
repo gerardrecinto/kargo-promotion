@@ -33,6 +33,11 @@ def check(docs):
     templates = {d["metadata"]["name"]: d for d in by_kind(docs, "AnalysisTemplate")}
     tasks = {d["metadata"]["name"] for d in by_kind(docs, "PromotionTask")}
 
+    for t in by_kind(docs, "PromotionTask"):
+        uses = [x["uses"] for x in t["spec"]["steps"] if "uses" in x]
+        if "git-commit" in uses and "git-push" not in uses[uses.index("git-commit"):]:
+            errs.append(f"PromotionTask {t['metadata']['name']}: git-commit with no git-push after it, argocd-update would wait forever")
+
     for name, st in stages.items():
         spec = st["spec"]
         for req in spec.get("requestedFreight", []):

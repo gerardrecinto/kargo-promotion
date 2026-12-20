@@ -36,6 +36,11 @@ class Checks(unittest.TestCase):
         self.stage("dev")["spec"]["verification"]["analysisTemplates"] = [{"name": "nope"}]
         self.assertTrue(any("unknown AnalysisTemplate nope" in e for e in c.check(self.docs)))
 
+    def test_commit_without_push(self):
+        t = c.by_kind(self.docs, "PromotionTask")[0]
+        t["spec"]["steps"] = [x for x in t["spec"]["steps"] if x.get("uses") != "git-push"]
+        self.assertTrue(any("no git-push" in e for e in c.check(self.docs)))
+
     def test_unauthorized_appset(self):
         a = c.by_kind(self.docs, "ApplicationSet")[0]
         a["spec"]["template"]["metadata"]["annotations"]["kargo.akuity.io/authorized-stage"] = "other:{{stage}}"

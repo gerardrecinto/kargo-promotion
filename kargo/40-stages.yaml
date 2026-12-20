@@ -18,7 +18,7 @@ spec:
           - name: promo-api-${{ ctx.stage }}
             sources:
             - repoURL: https://github.com/gerardrecinto/kargo-promotion
-              desiredRevision: ${{ outputs.promo.commit.commit }}
+              desiredRevision: ${{ outputs['promo::commit'].commit }}
   verification:
     analysisTemplates: [{name: success-rate}]
     args: [{name: stage, value: "${{ ctx.stage }}"}]
@@ -43,7 +43,7 @@ spec:
           - name: promo-api-${{ ctx.stage }}
             sources:
             - repoURL: https://github.com/gerardrecinto/kargo-promotion
-              desiredRevision: ${{ outputs.promo.commit.commit }}
+              desiredRevision: ${{ outputs['promo::commit'].commit }}
   verification:
     analysisTemplates: [{name: success-rate}]
     args: [{name: stage, value: "${{ ctx.stage }}"}]

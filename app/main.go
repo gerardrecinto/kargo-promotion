@@ -69,7 +69,8 @@ func (s *server) root(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(map[string]string{"service": "promo-api", "version": version})
+	host, _ := os.Hostname()
+	_ = json.NewEncoder(w).Encode(map[string]string{"service": "promo-api", "version": version, "pod": host})
 }
 
 func (s *server) routes() http.Handler {

@@ -39,3 +39,6 @@ spec:
     config:
       path: ./out
       message: promote ${{ imageFrom(vars.imageRepo).Tag }} to ${{ ctx.stage }}
+  - uses: git-push
+    config:
+      path: ./out

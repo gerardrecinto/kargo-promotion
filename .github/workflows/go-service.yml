@@ -103,6 +103,7 @@ jobs:
         build-args: VERSION=${{ inputs.version }}
         load: ${{ !inputs.push }}
         push: ${{ inputs.push }}
+        platforms: ${{ inputs.push && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
         tags: ${{ inputs.image }}:${{ inputs.version }}
         labels: |
           org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
