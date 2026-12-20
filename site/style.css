@@ -104,7 +104,7 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.12; margin: 0 0 10p
 @media (max-width: 900px) { .lane { grid-template-columns: 1fr; gap: 0; } .link { height: 34px; justify-content: center; } .link span { width: 2px; height: 100%; background: repeating-linear-gradient(0deg, var(--line) 0 6px, transparent 6px 12px); } .link.on span { background: repeating-linear-gradient(0deg, var(--cy) 0 6px, transparent 6px 12px); } .link em { left: 22px; transform: none; top: 8px; } .hud-top { grid-template-columns: 1fr 1fr; } .toast-wrap { top: 120px; } }
 
 /* recorded run */
-.run-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.run-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; }
 .run-card { border: 1px solid var(--line); border-radius: 14px; background: #0a1122; overflow: hidden; }
 .run-card h3 { margin: 0; padding: 12px 16px; font: 600 13px var(--mono); color: var(--cy); border-bottom: 1px solid var(--line); background: #0c1530; }
 .run-card pre { margin: 0; padding: 14px 16px; font: 12px/1.65 var(--mono); overflow: auto; max-height: 340px; color: #c8d6f5; }
@@ -124,7 +124,7 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.12; margin: 0 0 10p
 /* skill tree */
 .legend { display: flex; gap: 18px; align-items: center; color: var(--mute); font-size: 13px; margin-bottom: 18px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: -10px; } .dot.here, .n.here::before { background: var(--cy); box-shadow: 0 0 10px var(--cy); } .dot.linked, .n.linked::before { background: var(--vi); box-shadow: 0 0 10px var(--vi); } .dot.gap, .n.gap::before { background: #46506b; }
-.tree { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.tree { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; }
 .branch { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #0a1122; }
 .branch h3 { margin: 0 0 4px; font: 700 15px var(--mono); } .branch .bar { height: 4px; background: #121a30; border-radius: 3px; overflow: hidden; margin-bottom: 12px; } .branch .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--bl), var(--cy)); transition: width 1.2s var(--ease); }
 .n { position: relative; display: block; padding: 8px 10px 8px 26px; border-radius: 8px; color: var(--txt); font-size: 14px; border: 1px solid transparent; transition: background .25s, border-color .25s, transform .25s var(--ease); }

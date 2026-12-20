@@ -122,7 +122,7 @@ $("#tree").innerHTML = Object.entries(TREE).map(([branch, nodes]) => {
 fetch("run.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
   if (d.lede) $("#run-lede").textContent = d.lede;
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  $("#run-body").innerHTML = d.cards.map((c) => `<figure class="run-card ${c.wide ? "wide" : ""}" style="margin:0"><h3>${esc(c.title)}</h3>` + (c.src ? `<img loading="lazy" src="${c.src}" alt="${esc(c.alt || c.title)}">` : `<pre>${esc(c.body)}</pre>`) + (c.caption ? `<p>${esc(c.caption)}</p>` : "") + `</figure>`).join("");
+  $("#run-body").innerHTML = d.cards.map((c) => `<figure class="run-card ${c.wide ? "wide" : ""}" style="margin:0"><h3>${esc(c.title)}</h3>` + (c.src ? `<img src="${c.src}" alt="${esc(c.alt || c.title)}">` : `<pre>${esc(c.body)}</pre>`) + (c.caption ? `<p>${esc(c.caption)}</p>` : "") + `</figure>`).join("");
 }).catch(() => { $("#run-body").innerHTML = `<p class="muted">Recorded run not published yet. Run it yourself: <code>make up</code>.</p>`; });
 
 /* ---------- the game ---------- */
