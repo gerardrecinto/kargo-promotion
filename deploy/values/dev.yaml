@@ -1,3 +1,4 @@
 replicaCount: 1
 service:
   nodePort: 32080
+errorRate: "0.5"
