@@ -15,11 +15,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
-// Set at build time: -ldflags "-X main.version=v0.2.0 -X main.errorRateDefault=0.5"
-var (
-	version          = "dev"
-	errorRateDefault = "0"
-)
+// Set at build time: -ldflags "-X main.version=v0.2.0"
+var version = "dev"
 
 type server struct {
 	errorRate float64
@@ -85,7 +82,7 @@ func (s *server) routes() http.Handler {
 func errorRateFromEnv() float64 {
 	raw := os.Getenv("ERROR_RATE")
 	if raw == "" {
-		raw = errorRateDefault
+		return 0
 	}
 	v, err := strconv.ParseFloat(raw, 64)
 	if err != nil || v < 0 || v > 1 {
