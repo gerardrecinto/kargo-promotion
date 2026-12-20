@@ -22,6 +22,10 @@ on:
       min-coverage:
         type: number
         default: 70
+      go-version:
+        type: string
+        default: "1.26"
+        description: Minor line only, so every run picks up the newest patch with stdlib fixes
 
 permissions:
   contents: read
@@ -36,16 +40,18 @@ jobs:
     - uses: actions/checkout@v4
     - uses: actions/setup-go@v5
       with:
-        go-version-file: ${{ inputs.working-directory }}/go.mod
+        go-version: ${{ inputs.go-version }}
         check-latest: true
         cache-dependency-path: ${{ inputs.working-directory }}/go.sum
     - run: go vet ./...
     - run: go test -race -coverprofile=c.out ./...
     - name: Coverage floor
+      env:
+        MIN: ${{ inputs.min-coverage }}
       run: |
         pct=$(go tool cover -func=c.out | awk '/^total:/ {gsub("%","",$3); print int($3)}')
-        echo "coverage=${pct}% floor=${{ inputs.min-coverage }}%"
-        [ "$pct" -ge "${{ inputs.min-coverage }}" ]
+        echo "coverage=${pct}% floor=${MIN}%"
+        [ "$pct" -ge "$MIN" ]
 
   lint:
     runs-on: ubuntu-latest
@@ -53,7 +59,7 @@ jobs:
     - uses: actions/checkout@v4
     - uses: actions/setup-go@v5
       with:
-        go-version-file: ${{ inputs.working-directory }}/go.mod
+        go-version: ${{ inputs.go-version }}
         check-latest: true
         cache-dependency-path: ${{ inputs.working-directory }}/go.sum
     - uses: golangci/golangci-lint-action@v8
@@ -66,7 +72,7 @@ jobs:
     - uses: actions/checkout@v4
     - uses: actions/setup-go@v5
       with:
-        go-version-file: ${{ inputs.working-directory }}/go.mod
+        go-version: ${{ inputs.go-version }}
         check-latest: true
         cache-dependency-path: ${{ inputs.working-directory }}/go.sum
     - name: govulncheck

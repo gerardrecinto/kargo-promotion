@@ -21,7 +21,7 @@ jobs:
     - uses: actions/setup-go@v5
       if: matrix.language == 'go'
       with:
-        go-version-file: app/go.mod
+        go-version: "1.26"
         check-latest: true
         cache-dependency-path: app/go.sum
     - uses: github/codeql-action/init@v3
