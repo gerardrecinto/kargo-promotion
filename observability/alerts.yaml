@@ -12,7 +12,7 @@ groups:
       summary: "{{ $labels.namespace }}: more than 5% of requests are failing"
       runbook: "Check the last promotion in Kargo for this stage. Promote the previous verified Freight to roll back."
   - alert: PromoApiDown
-    expr: absent(up{kubernetes_namespace=~"promo-.*"} == 1)
+    expr: absent(up{namespace=~"promo-.*"} == 1)
     for: 2m
     labels: {severity: page}
     annotations:

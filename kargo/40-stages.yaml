@@ -104,7 +104,6 @@ spec:
           sourceBranch: ${{ outputs.push.branch }}
           targetBranch: stage/prod
           title: "Promote ${{ imageFrom(vars.imageRepo).Tag }} to prod"
-          disableFooter: true
       - uses: git-wait-for-pr
         as: merged
         config:

@@ -35,7 +35,9 @@ spec:
                   [ "$bad" -le 3 ]
   - name: success-ratio
     interval: 15s
-    initialDelay: 40s
+    # New pods are scraped within one scrape interval of being discovered, so give
+    # Prometheus time to see the stage's series before the first sample.
+    initialDelay: 75s
     count: 3
     failureLimit: 0
     successCondition: len(result) > 0 && result[0] >= 0.95

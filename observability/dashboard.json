@@ -125,7 +125,7 @@
       },
       "targets": [
         {
-          "expr": "count by (namespace) (up{kubernetes_namespace=~\"promo-.*\"} == 1)",
+          "expr": "count by (namespace) (up{namespace=~\"promo-.*\"} == 1)",
           "legendFormat": "{{namespace}}",
           "refId": "A"
         }
