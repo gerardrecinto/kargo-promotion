@@ -46,6 +46,9 @@ kubectl --context "$CTX" -n promo-api create secret generic repo-creds \
 kubectl --context "$CTX" -n promo-api label secret repo-creds kargo.akuity.io/cred-type=git --overwrite
 kubectl --context "$CTX" apply -f kargo/
 kubectl --context "$CTX" apply -f argocd/
+kubectl --context "$CTX" -n monitoring create configmap promo-api-dashboard --from-file=observability/dashboard.json \
+  --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
+kubectl --context "$CTX" -n monitoring label configmap promo-api-dashboard grafana_dashboard=1 --overwrite
 
 cat <<MSG
 
