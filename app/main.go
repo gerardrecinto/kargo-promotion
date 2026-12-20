@@ -31,7 +31,7 @@ type server struct {
 func newServer(errorRate float64, reg prometheus.Registerer) *server {
 	s := &server{
 		errorRate: errorRate,
-		rng:       rand.New(rand.NewSource(time.Now().UnixNano())),
+		rng:       rand.New(rand.NewSource(time.Now().UnixNano())), //nolint:gosec // fault injection, not security
 		requests: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Name: "promo_api_requests_total",
 			Help: "HTTP requests by path and status code.",

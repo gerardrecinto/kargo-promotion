@@ -37,6 +37,7 @@ jobs:
     - uses: actions/setup-go@v5
       with:
         go-version-file: ${{ inputs.working-directory }}/go.mod
+        check-latest: true
         cache-dependency-path: ${{ inputs.working-directory }}/go.sum
     - run: go vet ./...
     - run: go test -race -coverprofile=c.out ./...
@@ -53,6 +54,7 @@ jobs:
     - uses: actions/setup-go@v5
       with:
         go-version-file: ${{ inputs.working-directory }}/go.mod
+        check-latest: true
         cache-dependency-path: ${{ inputs.working-directory }}/go.sum
     - uses: golangci/golangci-lint-action@v8
       with:
@@ -65,6 +67,7 @@ jobs:
     - uses: actions/setup-go@v5
       with:
         go-version-file: ${{ inputs.working-directory }}/go.mod
+        check-latest: true
         cache-dependency-path: ${{ inputs.working-directory }}/go.sum
     - name: govulncheck
       working-directory: ${{ inputs.working-directory }}

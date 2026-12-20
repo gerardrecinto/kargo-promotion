@@ -42,7 +42,9 @@ jobs:
           helm template promo-api deploy/chart/promo-api -f deploy/values/$s.yaml --set image.tag=v0.1.0 | kubeconform -strict -summary
         done
     - name: Kargo and Argo CD manifests parse and have the fields we rely on
-      run: python3 tools/check_kargo_manifests.py
+      run: |
+        pip install pyyaml
+        python3 tools/check_kargo_manifests.py
 
   terraform:
     runs-on: ubuntu-latest
@@ -66,6 +68,7 @@ jobs:
     - uses: actions/setup-python@v5
       with:
         python-version: "3.12"
+    - run: pip install pyyaml
     - run: python3 -m unittest discover -s tools -v
     - name: shellcheck
       run: shellcheck scripts/*.sh
