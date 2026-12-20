@@ -104,7 +104,9 @@ spec:
           sourceBranch: ${{ outputs.push.branch }}
           targetBranch: stage/prod
           title: "Promote ${{ imageFrom(vars.imageRepo).Tag }} to prod"
+          disableFooter: true
       - uses: git-wait-for-pr
+        as: merged
         config:
           repoURL: ${{ vars.gitopsRepo }}
           prNumber: ${{ outputs['open-pr'].pr.id }}
@@ -114,7 +116,7 @@ spec:
           - name: promo-api-prod
             sources:
             - repoURL: ${{ vars.gitopsRepo }}
-              desiredRevision: stage/prod
+              desiredRevision: ${{ outputs.merged.commit }}
   verification:
     analysisTemplates: [{name: success-rate}]
     args: [{name: stage, value: "${{ ctx.stage }}"}]

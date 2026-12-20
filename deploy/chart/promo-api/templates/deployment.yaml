@@ -25,6 +25,8 @@ spec:
       containers:
       - name: promo-api
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        env:
+        - {name: ERROR_RATE, value: {{ .Values.errorRate | quote }}}
         ports: [{name: http, containerPort: 8080}]
         readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 3}
         livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 10}
