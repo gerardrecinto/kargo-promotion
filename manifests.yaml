@@ -1,0 +1,57 @@
+---
+# Source: promo-api/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: promo-api
+  labels: {app: promo-api}
+spec:
+  type: NodePort
+  selector: {app: promo-api}
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+    nodePort: 32081
+---
+# Source: promo-api/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: promo-api
+  labels: {app: promo-api}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: promo-api}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: promo-api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: promo-api
+        image: "ghcr.io/gerardrecinto/promo-api:v0.2.0"
+        ports: [{name: http, containerPort: 8080}]
+        readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 3}
+        livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 10}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        resources:
+          limits:
+            memory: 64Mi
+          requests:
+            cpu: 20m
+            memory: 24Mi
